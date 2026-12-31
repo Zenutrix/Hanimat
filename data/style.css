@@ -29,6 +29,25 @@ body { margin: 0; padding: 0; font-family: system-ui, sans-serif; background: va
 .nav-btn:hover { background: rgba(255,255,255,0.03); color: white; }
 .nav-btn.active { background: var(--brand); color: #000; font-weight: 600; box-shadow: 0 4px 12px var(--brand-glow); }
 .nav-icon { width: 20px; margin-right: 12px; text-align: center; }
+/* Sidebar-Scrollbar: duenn und im Farbschema statt der weissen Standard-Leiste */
+.nav-list { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.nav-list:hover { scrollbar-color: var(--border) transparent; }
+.nav-list::-webkit-scrollbar { width: 6px; }
+.nav-list::-webkit-scrollbar-track { background: transparent; }
+.nav-list::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+.nav-list:hover::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* --- SCROLLBARS (Hauptbereich, Log-Fenster, Tabellen) - schmal und dunkel statt Windows-Standard --- */
+* { scrollbar-width: thin; scrollbar-color: #3A3F49 transparent; }
+*:hover { scrollbar-color: #4B515D transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3A3F49; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand); border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+/* Niedrige Fenster: Menue etwas kompakter, damit es meist ganz ohne Scrollen passt */
+@media (max-height: 820px) { .brand-header { padding: 1.2rem 1.5rem; } .nav-btn { padding: 0.7rem 1rem; margin-bottom: 0.25rem; } }
 
 .footer-info { padding: 1.5rem; font-size: 0.75rem; color: #444; text-align: center; border-top: 1px solid var(--border); }
 
@@ -148,7 +167,35 @@ input:focus { border-color: var(--brand); }
 /* --- UTILITIES --- */
 .check-row { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255,255,255,0.02); border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; }
 .check-row input { width: auto; }
-#log-output, #event-log-output{background:#000;color:#0f0;font-family:monospace;padding:1rem;height:350px;overflow-y:auto;border-radius:8px;font-size:0.8rem;border:1px solid #333;white-space:pre-wrap;word-wrap:break-word;}
+/* Logs: lesbare Zeilen (Zeit | Bereich | Text), Fehler/Warnungen mit Randmarkierung */
+.log-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.75rem; }
+.log-title { font-size:1.1rem; font-weight:600; margin:0 0 0.25rem 0; }
+.log-sub { color:var(--text-sec); font-size:0.85rem; margin:0; }
+.log-tools { display:flex; gap:0.5rem; }
+.log-btn { width:auto; margin:0; padding:0.4rem 0.9rem; font-size:0.8rem; }
+.log-btn.active { border-color:var(--brand); color:var(--brand); }
+.log-filter { display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin-bottom:0.75rem; }
+.log-filter input[type=search] { flex:1 1 220px; margin:0; }
+.log-only { display:flex; align-items:center; gap:8px; font-size:0.85rem; color:var(--text-sec); cursor:pointer; margin:0; }
+.log-only input { width:auto; margin:0; }
+.log-view { background:var(--bg-input); border:1px solid var(--border); border-radius:10px; height:420px; overflow-y:auto; font-size:0.85rem; line-height:1.45; }
+.log-row { display:grid; grid-template-columns:4.4rem 5.2rem 1fr; gap:0.6rem; padding:0.4rem 0.9rem; border-left:3px solid transparent; border-bottom:1px solid rgba(255,255,255,0.03); }
+.log-row:hover { background:rgba(255,255,255,0.025); }
+.log-time { color:var(--text-sec); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.log-cat { color:var(--text-sec); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.log-msg { color:var(--text-main, inherit); overflow-wrap:anywhere; }
+.log-row.err { border-left-color:var(--danger); }
+.log-row.err .log-msg { color:var(--danger); }
+.log-row.warn { border-left-color:var(--brand); }
+.log-row.ok .log-cat { color:var(--success); }
+.log-day { position:sticky; top:0; background:var(--bg-input); color:var(--text-sec); font-size:0.8rem; font-weight:600; padding:0.55rem 0.9rem 0.35rem; border-bottom:1px solid var(--border); z-index:1; }
+.log-empty { color:var(--text-sec); padding:1rem 0.9rem; }
+@media (max-width: 600px) {
+  .log-row { grid-template-columns:4.2rem 1fr; gap:0.2rem 0.6rem; }
+  .log-cat { grid-column:2; grid-row:1; }
+  .log-msg { grid-column:1 / -1; }
+  .log-view { height:60vh; }
+}
 
 /* --- TIMING CONFIG TOOLTIPS --- */
 .timing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
@@ -189,7 +236,8 @@ html.light .info-icon .tip::after      { border-top-color: var(--border); }
 html.light .footer-info                { color: #999; border-top-color: var(--border); }
 html.light .check-row                  { background: rgba(0,0,0,0.03); }
 html.light .timing-section-title       { color: #9CA3AF; border-top-color: var(--border); }
-html.light #log-output, html.light #event-log-output { background: #111; color: #0f0; border-color: #333; }
+html.light .log-row { border-bottom-color: rgba(0,0,0,0.05); }
+html.light .log-row:hover { background: rgba(0,0,0,0.03); }
 /* inline rgba(255,255,255,…) boxen auf hell-kompatible Werte kippen */
 html.light .stat-box[style*="rgba(255,255,255"] { background: var(--bg-card) !important; }
 html.light .cfg-group summary          { color: #111827; }
@@ -226,3 +274,10 @@ html.light .cfg-slot-field input       { color: #111827; }
 .ico-lg { width: 22px; height: 22px; vertical-align: -5px; margin-right: 0; }
 .ico-xl { width: 30px; height: 30px; vertical-align: middle; margin-right: 0; }
 .icon-btn .ico { margin-right: 0; width: 16px; height: 16px; vertical-align: middle; }
+
+/* --- MELDUNGEN (Antwort des Automaten auf Formulare) --- */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); width: max-content; max-width: min(92vw, 520px); padding: 0.9rem 1.2rem; border-radius: 12px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-left-width: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 1000; font-size: 0.95rem; line-height: 1.4; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast-ok  { border-left-color: var(--success); }
+.toast-err { border-left-color: var(--danger); }
+button:disabled { opacity: 0.6; cursor: wait; }

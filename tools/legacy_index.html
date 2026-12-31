@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HANIMAT - Update fortsetzen</title>
+<!-- Notseite fuer ALTE Firmware (<= V1.5.x): Diese kennt nur das unkomprimierte /index.html.
+     Ab V1.6.2 liefert die Firmware immer /index.html.gz aus - diese Seite sieht man dort nie.
+     Sie erscheint nur, wenn das Online-Update der alten Firmware das neue WebIF schon geschrieben
+     hat, die neue Firmware aber nicht (z.B. Download abgebrochen). Wird von tools/gzip_data.py
+     unkomprimiert als /index.html ins LittleFS-Image gelegt. -->
+<style>body{font-family:sans-serif;background:#1a1a1a;color:#eee;max-width:560px;margin:2rem auto;padding:0 1rem}
+button,input{font-size:1rem}button{padding:.7rem 1.2rem;background:#f5b301;border:0;border-radius:6px;cursor:pointer}
+#msg{margin-top:1rem;white-space:pre-wrap}a{color:#f5b301}</style></head>
+<body><h2>HANIMAT - Update fortsetzen</h2>
+<p>Das neue Web-Interface ist bereits installiert, die neue Firmware noch nicht
+(z.B. weil der Download abgebrochen ist). Der Automat verkauft normal weiter.</p>
+<p>Bitte das Update hier fortsetzen. Danach startet der Automat neu (ca. 1-2 Minuten),
+dann diese Seite neu laden.</p>
+<p><button id="go">Firmware-Update fortsetzen</button></p>
+<div id="msg"></div>
+<hr><p>Alternativ die Datei <b>firmware.bin</b> (von hanimat.at) direkt hochladen:</p>
+<form method="POST" action="/ota-upload" enctype="multipart/form-data">
+<input type="file" name="update" accept=".bin"> <button type="submit">Hochladen</button></form>
+<p><a href="/logout">Abmelden</a></p>
+<script>
+document.getElementById('go').onclick=function(){var b=this,m=document.getElementById('msg');
+b.disabled=true;m.textContent='Update läuft - bitte warten und den Automaten nicht ausschalten ...';
+fetch('/start-full-update',{method:'POST'}).then(function(r){return r.text();})
+.then(function(t){m.textContent=t;}).catch(function(){m.textContent='Verbindung unterbrochen - der Automat startet vermutlich neu. In 2 Minuten Seite neu laden.';});};
+</script></body></html>

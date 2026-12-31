@@ -1,10 +1,41 @@
+# Versteckte Dateien und Editor-/Werkzeug-Ordner (.pio, .vscode, ...)
 .*
 !.gitignore
-include/
+
+# Build & lokale Bibliotheken
 lib/
+data_gz/
+
+# include/: nur die LVGL-Konfiguration gehoert ins Repo (wird zum Bauen gebraucht, Issue #4)
+include/*
+!include/lv_conf.h
+
+# Lokale Tests, Notizen, Plaene
 test/
-.vscode/
-.pio/
+docs/
+*.md
+!README.md
+!Hardware/**/*.md
+
+# Release-/Server-Dateien und Website (werden nicht ueber GitHub verteilt)
 DAT/
 Webinstaller/
-docs/
+Website/
+RELEASE-*/
+
+# Vorschauen und Hilfswerkzeuge fuer Website-Bilder und Demo
+Redesign-Vorschau/
+Service-Vorschau/
+tools/demo/
+tools/build_demo.py
+tools/render_*.py
+
+# Gehaeuse: nur die Druckdatei veroeffentlichen
+Hardware/Gehaeuse/*
+!Hardware/Gehaeuse/Hanimat_Gehaeuse_Druck.3mf
+
+# Schriften-Generator (Schriften liegen fertig in src/fonts)
+tools/gen_fonts.py
+
+# Alte Versionen (nicht mehr auf GitHub)
+Archiv/
