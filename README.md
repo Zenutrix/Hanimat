@@ -30,7 +30,9 @@
 - [Hardware & Pinbelegung](#-hardware--pinbelegung)
 - [Zahlungs-Mapping](#-zahlungs-mapping-münzen--banknoten)
 - [SumUp-Einrichtung](#-sumup-einrichtung)
+- [Service-Menü & Reset-Menü](#taster-s1-service-menü--reset-menü)
 - [OTA-Updates](#️-ota-updates)
+- [Fernzugriff (WireGuard)](#-fernzugriff-wireguard)
 - [Community-Status](#-community-status--datenschutz)
 - [Beitragen](#-beitragen)
 - [Support & Community](#-support--community)
@@ -78,18 +80,46 @@ HANIMAT ist eine **vollständige Open-Source-Lösung** für einen selbst gebaute
 
 ## 📸 Demo & Screenshots
 
+🖱️ **Live-Demo des Web-Interfaces:** [hanimat.at/demo](https://www.hanimat.at/demo/index.html) – im Browser ausprobieren, ohne Automat (Passwort: `admin`)
+
+### Display am Automaten
+
 <table>
   <tr>
-    <td align="center">
-      <b>TFT-Display beim Start</b><br/><br/>
-      <img src="https://www.hanimat.at/img/Start.png" alt="Display Startbildschirm" width="260"/>
-    </td>
-    <td align="center">
-      <b>Web-Interface (Admin-Panel)</b><br/><br/>
-      <img src="https://www.hanimat.at/img/Startseite%20Web.png" alt="Web-Interface" width="260"/>
-    </td>
+    <td align="center"><b>Startbildschirm</b><br/><img src="screenshots/display-start.png" width="260" alt="Startbildschirm"/></td>
+    <td align="center"><b>Heller Modus</b><br/><img src="screenshots/display-start-hell.png" width="260" alt="Startbildschirm heller Modus"/></td>
+    <td align="center"><b>Fach gewählt</b><br/><img src="screenshots/display-fachkauf.png" width="260" alt="Fach gewählt"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Kartenzahlung</b><br/><img src="screenshots/display-kartenzahlung.png" width="260" alt="Kartenzahlung"/></td>
+    <td align="center"><b>Abholfach mit PIN</b><br/><img src="screenshots/display-abholfach-pin.png" width="260" alt="Abholfach PIN-Eingabe"/></td>
+    <td align="center"><b>Ausgabe</b><br/><img src="screenshots/display-ausgabe.png" width="260" alt="Produktausgabe"/></td>
   </tr>
 </table>
+
+### Service-Menü am Automaten
+
+<table>
+  <tr>
+    <td align="center"><b>Menü</b><br/><img src="screenshots/display-service-menue.png" width="260" alt="Service-Menü"/></td>
+    <td align="center"><b>Fächer-Übersicht</b><br/><img src="screenshots/display-service-uebersicht.png" width="260" alt="Service Übersicht"/></td>
+    <td align="center"><b>Neuer Abhol-Code</b><br/><img src="screenshots/display-service-abholcode.png" width="260" alt="Neuer Abhol-Code"/></td>
+  </tr>
+</table>
+
+### Web-Interface
+
+<table>
+  <tr>
+    <td align="center"><b>Dashboard</b><br/><img src="screenshots/webif-dashboard.png" width="400" alt="Web-Interface Dashboard"/></td>
+    <td align="center"><b>Verkaufsstatistik</b><br/><img src="screenshots/webif-verkaufsstatistik.png" width="400" alt="Verkaufsstatistik"/></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>Logs</b><br/><img src="screenshots/webif-logs.png" width="400" alt="Log-Seite"/></td>
+  </tr>
+</table>
+
+Alle Display-Ansichten gibt es auf **[hanimat.at](https://www.hanimat.at/#features)**.
 
 📽️ Video-Anleitungen und Aufbauvideos: **[YouTube – Thomas Schöpf](https://www.youtube.com/@schoepf-tirol)**
 
@@ -160,6 +190,7 @@ code .
 1. PlatformIO-Extension in VS Code installieren
 2. ESP32 per USB anschließen
 3. In PlatformIO: **Upload** klicken – `platformio.ini` ist vorkonfiguriert
+4. Einmal **Upload Filesystem Image** ausführen – das spielt das Web-Interface (LittleFS) auf
 
 ### Erstkonfiguration nach dem Flashen
 
@@ -341,6 +372,39 @@ Nach der Erstinstallation musst du den Automaten **nie wieder aufschrauben**. Up
 **Automatisch (empfohlen):** Web-Interface → **Update** → HANIMAT prüft auf neue Version und installiert Firmware + Web-Interface mit einem Klick. Nach dem Neustart ist alles aktuell.
 
 **Manuell:** Im selben Bereich können Firmware (`firmware.bin`) und Web-Interface (`littlefs.bin`) auch separat als Datei hochgeladen werden – der ESP32 flasht sich selbst und startet automatisch neu.
+
+**Ablauf beim Online-Update:** Zuerst wird das Web-Interface geladen, dann die Firmware, danach startet der Automat neu. Während eines Verkaufs, einer Kartenzahlung oder bei offenem Service-Menü wird das Update abgelehnt. Bricht ein Update ab (z. B. WLAN weg), zeigt das Web-Interface eine Notseite, über die sich das Update fortsetzen oder eine Datei hochladen lässt.
+
+**Update von V1.5.x auf V1.6.2:** Alle Einstellungen, Fächer, Preise, Abhol-Codes, Guthaben, Kasse, Umsatz, Verkaufslog und WLAN bleiben erhalten. Nur das Ereignis-Log wird geleert.
+
+### Manuell flashen (esptool)
+
+Die Dateien hängen an jedem [Release](https://github.com/Zenutrix/Hanimat/releases):
+
+| Datei | Adresse |
+| :--- | :--- |
+| `bootloader.bin` | `0x1000` |
+| `partitions.bin` | `0x8000` |
+| `boot_app0.bin` | `0xE000` |
+| `firmware.bin` | `0x10000` |
+| `littlefs.bin` | `0x3D0000` |
+
+```bash
+esptool.py --chip esp32 write_flash 0x1000 bootloader.bin 0x8000 partitions.bin 0xE000 boot_app0.bin 0x10000 firmware.bin 0x3D0000 littlefs.bin
+```
+
+---
+
+## 🔐 Fernzugriff (WireGuard)
+
+Optional verbindet sich der Automat als **WireGuard-Client** mit deinem eigenen WireGuard-Server (z. B. auf Router, NAS oder vServer). Das Web-Interface ist dann von unterwegs über die Tunnel-IP erreichbar – ohne Portfreigabe am Standort.
+
+1. Web-Interface → **Netzwerk** → *Fernzugriff (WireGuard)*
+2. **Schlüsselpaar erzeugen** – der private Schlüssel bleibt auf dem Gerät
+3. Tunnel-IP, Server-Adresse/Port und den öffentlichen Schlüssel des Servers eintragen, speichern (Neustart)
+4. Den angezeigten fertigen `[Peer]`-Eintrag in die Server-Konfiguration übernehmen
+
+Nur das VPN-Netz läuft durch den Tunnel – SumUp, Telegram, Uhrzeit und Updates gehen weiter direkt über das WLAN. Wechselnde Server-IPs (DynDNS) werden automatisch neu aufgelöst.
 
 ---
 
