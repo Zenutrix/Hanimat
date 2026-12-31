@@ -61,26 +61,27 @@ void sendHanimatStatusPing() {
     return;
   }
 
-  HTTPClient http;
   WiFiClientSecure client;
+  HTTPClient http;
   client.setInsecure();
   http.setConnectTimeout(1500);
   http.setTimeout(1500);
 
   String chipId = String((uint32_t)ESP.getEfuseMac(), HEX);
   chipId.toUpperCase();
-  String url = String(statusServerUrl) + "?id=" + chipId +
-               "&key=" + statusApiKey +
-               "&v="   + FIRMWARE_VERSION;
+  String url = String(statusServerUrl) + "?id=" + chipId + "&key=" + String(statusApiKey) + "&v="   + String(FIRMWARE_VERSION);
 
   logMessage("Status: Sende Heartbeat...");
+  logMessage(url);
+
   if (http.begin(client, url)) {
     int code = http.GET();
     if      (code == 200) logMessage("Status: OK (200)");
     else if (code >  0)   logf("Status: Server Fehler %d", code);
     else                  logMessage("Status: Timeout/Netzwerkfehler");
+    client.stop();
     http.end();
-  } else {
+    } else {
     logMessage("Status: Verbindung fehlgeschlagen");
   }
   lastStatusPing = millis();
