@@ -510,6 +510,14 @@ void loadSettings() {
     if (installedFsVersion.isEmpty()) logEvent("WebIF: altes oder fehlendes Web-Interface erkannt - bitte Online-Update (WebIF) ausfuehren.");
   } else {
     installedFsVersion = preferences.getString("fsFwVer", String(FS_VERSION));
+    // WebIF per USB/Installer neu geflasht, Firmware-Version aber gleich geblieben: die Versionsdatei
+    // im Image ist massgeblich, sonst zeigt die Update-Seite weiter den alten WebIF-Stand.
+    String fsImage = detectFsImageVersion(installedFsVersion);
+    if (fsImage.length() > 0 && fsImage != installedFsVersion) {
+      logEventf("WebIF: Version %s erkannt (gespeichert war %s).", fsImage.c_str(), installedFsVersion.c_str());
+      installedFsVersion = fsImage;
+      preferences.putString("fsFwVer", installedFsVersion);
+    }
   }
 
   // Absturzzaehler laden und ggf. erhoehen
