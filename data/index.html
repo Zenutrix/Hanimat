@@ -722,6 +722,21 @@
         </div>
       </div>
 
+      <h2>Einstellungen sichern</h2>
+      <div style="background:rgba(255,255,255,0.05); padding:1.5rem; border-radius:10px; margin-bottom:2rem;">
+        <p style="margin-top:0; font-size:0.85rem; color:var(--text-sec);">Speichert alle Einstellungen (Preise, Fächer, Münz-/Schein-Impulse, Zeiten, SumUp, Telegram, Netzwerk …) als Datei auf diesem Gerät. Empfohlen vor jedem Update. Guthaben und Kassenstand werden nicht gesichert.</p>
+        <div class="check-row" style="margin-bottom:1.2rem;">
+          <input type="checkbox" id="backup-secrets" checked>
+          <label for="backup-secrets">Zugangsdaten mitsichern (Admin-Passwort, SumUp-API-Key, Telegram-Token, WLAN, Service-PIN, WireGuard). Datei dann sicher aufbewahren!</label>
+        </div>
+        <button type="button" data-action="backup-download" class="btn-sec" style="width:auto; margin-bottom:1.5rem;"><svg class="ico"><use href="#i12"/></svg> Einstellungen herunterladen</button>
+        <div class="input-group">
+          <label>Sicherung wiederherstellen</label>
+          <input type="file" id="backup-file" accept=".json,application/json" style="padding:1rem;">
+        </div>
+        <button type="button" data-action="backup-restore" class="btn-main" style="width:auto;">Wiederherstellen &amp; Neustart</button>
+      </div>
+
       <h2>Datei Upload</h2>
       <div style="display:flex; gap:1.5rem; margin-bottom:1rem;">
         <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
