@@ -229,6 +229,7 @@ function populateTiming(c) {
   setVal('bill_isr_debounce',   c.bill_isr_debounce);
   setVal('bill_group_timeout',  c.bill_group_timeout);
   setVal('disp_time',           c.disp_time);
+  setVal('disp_show_time',      c.disp_show_time);
   setVal('keypad_time',         c.keypad_time);
   setVal('slot_sel_time',       c.slot_sel_time);
   setVal('disp_timeout',        c.disp_timeout);

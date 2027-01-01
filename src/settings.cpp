@@ -225,6 +225,7 @@ const SettingDef SETTINGS[] = {
   { "bill_isr_debounce",       "bill_isr_debounce",        "billIsrDeb",    SetType::MS,      &BILL_ISR_DEBOUNCE_MS,             RANGE_BILL_DEBOUNCE_MS,     PAGE_TIMING,   nullptr },
   { "bill_group_timeout",      "bill_group_timeout",       "billGrpTout",   SetType::MS,      &BILL_GROUP_PROCESSING_TIMEOUT_MS, RANGE_BILL_GROUP_MS,        PAGE_TIMING,   nullptr },
   { "disp_time",               "disp_time",                "dispTime",      SetType::MS,      &DISPENSE_RELAY_ON_TIME,           RANGE_DISPENSE_MS,          PAGE_TIMING,   nullptr },
+  { "disp_show_time",          "disp_show_time",           "dispShowTime",  SetType::MS,      &DISPENSE_DISPLAY_TIME,            RANGE_DISPENSE_SHOW_MS,     PAGE_TIMING,   nullptr },
   { "keypad_time",             "keypad_time",              "keypadTime",    SetType::MS,      &KEYPAD_INPUT_TIMEOUT,             RANGE_KEYPAD_TIMEOUT_MS,    PAGE_TIMING,   nullptr },
   { "slot_sel_time",           "slot_sel_time",            "slotSelTime",   SetType::MS,      &SLOT_SELECTION_TIMEOUT,           RANGE_SLOT_SEL_MS,          PAGE_TIMING,   nullptr },
   { "disp_timeout",            "disp_timeout",             "dispTimeout",   SetType::MS,      &DISPLAY_TIMEOUT,                  RANGE_DISPLAY_TIMEOUT_MS,   PAGE_TIMING,   nullptr },
