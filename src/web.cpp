@@ -3,6 +3,7 @@
 //  Updates (online, Datei-Upload) stehen in web_update.cpp.
 // =================================================================
 #include "web.h"
+#include "backup.h"
 #include <LittleFS.h>
 #include <WiFi.h>
 #include "state.h"
@@ -1943,6 +1944,10 @@ void setupWebServer() {
   server.on("/logdata",      HTTP_GET, handleLogDataRequest);
   server.on("/eventlogdata", HTTP_GET, handleEventLogDataRequest);
   server.on("/saleslog",     HTTP_GET, handleSalesLog);
+
+  // Einstellungen sichern / wiederherstellen (backup.cpp)
+  server.on("/api/backup",  HTTP_GET,  handleBackupDownload);
+  server.on("/api/restore", HTTP_POST, handleBackupRestore);
 
   // Updates (web_update.cpp)
   server.on("/otaupdate",           HTTP_GET,  handleOTAUpdatePage);

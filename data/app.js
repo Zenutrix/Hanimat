@@ -127,6 +127,61 @@ function submitForm(form, e) {
     .then(function() { Array.prototype.forEach.call(buttons, function(b) { b.disabled = false; }); });
 }
 
+// ── Einstellungen sichern / wiederherstellen ──────────────────
+function backupDownload() {
+  var cb = document.getElementById('backup-secrets');
+  api('/api/backup' + (cb && cb.checked ? '?secrets=1' : ''))
+    .then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      // Dateiname vom Automaten (hanimat-einstellungen-<name>.json) + Datum/Uhrzeit des PCs
+      var m = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') || '');
+      var base = (m ? m[1] : 'hanimat-einstellungen.json').replace(/\.json$/i, '');
+      var d = new Date();
+      function p2(n) { return (n < 10 ? '0' : '') + n; }
+      var stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes());
+      return r.blob().then(function(b) { return { blob: b, name: base + '-' + stamp + '.json' }; });
+    })
+    .then(function(f) {
+      var url = URL.createObjectURL(f.blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+      showToast(t('Gespeichert als %1').replace('%1', f.name), true);
+    })
+    .catch(function(err) { showToast(t('Keine Verbindung zum Automaten.') + ' ' + err.message, false); });
+}
+
+function backupRestore(btn) {
+  var input = document.getElementById('backup-file');
+  var file = input && input.files && input.files[0];
+  if (!file) { showToast(t('Bitte zuerst eine Sicherungsdatei auswählen.'), false); return; }
+  var reader = new FileReader();
+  reader.onload = function() {
+    var data;
+    try { data = JSON.parse(reader.result); } catch (e) { data = null; }
+    if (!data || data.hanimat_backup !== 1 || !data.nvs) {
+      showToast(t('FEHLER: Keine gültige Sicherungsdatei.'), false);
+      return;
+    }
+    var info = t('Einstellungen aus der Sicherung (%1) übernehmen? Der Automat startet danach neu.')
+      .replace('%1', (data.hostname || '?') + ', ' + (data.firmware || '?'));
+    if (!confirm(info)) return;
+    btn.disabled = true;
+    api('/api/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: reader.result })
+      .then(function(r) {
+        return r.json().catch(function() { return { ok: r.ok, msg: 'Antwort vom Automaten nicht lesbar (HTTP %1).', arg: String(r.status) }; });
+      })
+      .then(function(d) {
+        showToast(serverMessage(d), d.ok);
+        if (d.restart) { setTimeout(function() { window.location.href = '/'; }, 15000); return; }
+        btn.disabled = false;
+      })
+      .catch(function(err) { showToast(t('Keine Verbindung zum Automaten.') + ' ' + err.message, false); btn.disabled = false; });
+  };
+  reader.readAsText(file);
+}
+
 window.setUploadType = function(radio) {
   var form = document.getElementById('ota-upload-form');
   if (form) form.action = radio.value === 'fs' ? '/ota-upload-fs' : '/ota-upload';
@@ -968,6 +1023,8 @@ function bindAll() {
       else if (act === 'log-copy')     copyLog(el.dataset.target);
       else if (act === 'copy-text')    copyText(el.dataset.target, 'In die Zwischenablage kopiert.');
       else if (act === 'go-password')  navTo('password-config', true);
+      else if (act === 'backup-download') backupDownload();
+      else if (act === 'backup-restore')  backupRestore(el);
     };
   });
   document.querySelectorAll('.info-icon').forEach(function(icon) {
