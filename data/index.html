@@ -270,9 +270,17 @@
             <div class="timing-label">
               Relais Ausgabezeit
               <span class="unit">ms</span>
-              <i class="info-icon">i<span class="tip">Wie lange das Ausgabe-Relais aktiviert bleibt (= Motorlaufzeit). Zu kurz &rarr; Produkt wird nicht ausgegeben. Standardwert: 5000 ms</span></i>
+              <i class="info-icon">i<span class="tip">Wie lange das Ausgabe-Relais aktiviert bleibt (Schloss bzw. Motorlaufzeit). Zu kurz &rarr; Fach öffnet nicht bzw. Produkt wird nicht ausgegeben. Standardwert: 5000 ms</span></i>
             </div>
             <input type="number" name="disp_time" min="500" max="30000" value="">
+          </div>
+          <div class="input-group">
+            <div class="timing-label">
+              Anzeigedauer Ausgabe
+              <span class="unit">ms</span>
+              <i class="info-icon">i<span class="tip">Wie lange das Display nach dem Kauf &bdquo;Fach offen&ldquo; mit Fortschrittsbalken zeigt. Ist sie kürzer als die Relais-Ausgabezeit, gilt die Relais-Ausgabezeit. Standardwert: 5000 ms</span></i>
+            </div>
+            <input type="number" name="disp_show_time" min="1000" max="30000" value="">
           </div>
           <div class="input-group">
             <div class="timing-label">

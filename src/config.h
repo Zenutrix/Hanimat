@@ -91,6 +91,8 @@ constexpr SettingRange RANGE_COIN_DELAY_MS       = {    50,     2000,    150 };
 constexpr SettingRange RANGE_BILL_DEBOUNCE_MS    = {     5,      500,     75 };
 constexpr SettingRange RANGE_BILL_GROUP_MS       = {   100,    10000,   1500 };
 constexpr SettingRange RANGE_DISPENSE_MS         = {   500,    30000,   5000 };
+// Anzeigedauer "Fach offen / bitte entnehmen": unabhaengig von der Relaiszeit; mind. so lang wie das Relais
+constexpr SettingRange RANGE_DISPENSE_SHOW_MS    = {  1000,    30000,   5000 };
 constexpr SettingRange RANGE_KEYPAD_TIMEOUT_MS   = {   500,    15000,   3000 };
 constexpr SettingRange RANGE_SLOT_SEL_MS         = {  2000,    60000,  10000 };
 constexpr SettingRange RANGE_DISPLAY_TIMEOUT_MS  = {  5000,   300000,  20000 };
@@ -136,6 +138,7 @@ struct DispenseJob {
   int slot;
   unsigned long startTime;
   bool relayActivated;
+  bool relayReleased;  // Relais nach DISPENSE_RELAY_ON_TIME schon aus, Anzeige laeuft noch
   PaymentMethod method;
   int priceCents;      // Preis beim Einplanen (Snapshot) - ein spaeter geaenderter Fachpreis gilt nicht
 };

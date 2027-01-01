@@ -15,6 +15,11 @@ extern unsigned long COIN_PROCESSING_DELAY;
 extern unsigned long BILL_ISR_DEBOUNCE_MS;
 extern unsigned long BILL_GROUP_PROCESSING_TIMEOUT_MS;
 extern unsigned long DISPENSE_RELAY_ON_TIME;
+extern unsigned long DISPENSE_DISPLAY_TIME; // Anzeigedauer der Ausgabe, unabhaengig von der Relaiszeit
+/** @brief Wie lange der Ausgabe-Bildschirm steht: Anzeigedauer, aber nie kuerzer als die Relaiszeit. */
+inline unsigned long dispenseShowTimeMs() {
+  return DISPENSE_DISPLAY_TIME > DISPENSE_RELAY_ON_TIME ? DISPENSE_DISPLAY_TIME : DISPENSE_RELAY_ON_TIME;
+}
 extern unsigned long KEYPAD_INPUT_TIMEOUT;
 extern unsigned long WEB_TIMEOUT;
 extern unsigned long SLOT_SELECTION_TIMEOUT;

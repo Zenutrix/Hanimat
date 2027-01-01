@@ -553,6 +553,7 @@ void scheduleDispense(int slotToDispense, PaymentMethod method) {
   dispenseJob.slot           = slotToDispense;
   dispenseJob.startTime      = millis();
   dispenseJob.relayActivated = false;
+  dispenseJob.relayReleased  = false;
   dispenseJob.method         = method;
   // Preis-Snapshot beim Einplanen: Karte = Preis beim Zahlungsstart (die Terminal-Wartezeit kann
   // bis zu 80 s dauern), Bargeld = Preis, gegen den das Guthaben gerade geprueft wurde.
@@ -668,10 +669,16 @@ void processDispenseJob() {
     displayNeedsUpdate         = true;
   }
 
-  // --- Schritt 2: Relais nach Ablaufzeit deaktivieren ---
-  if (dispenseJob.relayActivated && (currentTime - dispenseJob.startTime >= DISPENSE_RELAY_ON_TIME)) {
+  // --- Schritt 2: Relais nach der Relaiszeit aus (Schloss/Motor) ---
+  if (dispenseJob.relayActivated && !dispenseJob.relayReleased &&
+      (currentTime - dispenseJob.startTime >= DISPENSE_RELAY_ON_TIME)) {
     logf("Ausgabe: Zeit abgelaufen, Relais Fach %d aus.", dispenseJob.slot + 1);
     controlSlotRelay(dispenseJob.slot, false);
+    dispenseJob.relayReleased = true;
+  }
+
+  // --- Schritt 3: Ausgabe-Anzeige nach der Anzeigedauer beenden ---
+  if (dispenseJob.relayReleased && (currentTime - dispenseJob.startTime >= dispenseShowTimeMs())) {
     dispenseJob.active = false;
     resetDisplayToDefault(); // Scheinpruefer gibt processBillAcceptorPulses() wieder frei
   }

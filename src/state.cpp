@@ -7,6 +7,7 @@ unsigned long COIN_PROCESSING_DELAY            = 150;
 unsigned long BILL_ISR_DEBOUNCE_MS             = 75;
 unsigned long BILL_GROUP_PROCESSING_TIMEOUT_MS = 1500;
 unsigned long DISPENSE_RELAY_ON_TIME           = 5000;
+unsigned long DISPENSE_DISPLAY_TIME            = 5000; // Anzeigedauer der Ausgabe
 unsigned long KEYPAD_INPUT_TIMEOUT             = 3000;
 unsigned long WEB_TIMEOUT                      = 600000;
 unsigned long SLOT_SELECTION_TIMEOUT           = 10000;
@@ -66,7 +67,7 @@ int  billValues[17];
 bool coinAcceptorEnabled = true;
 bool billAcceptorEnabled = true;
 volatile unsigned long lastRelayChangeTime = 0;
-DispenseJob dispenseJob = { false, -1, 0, false, PaymentMethod::CASH, 0 };
+DispenseJob dispenseJob = { false, -1, 0, false, false, PaymentMethod::CASH, 0 };
 
 String sumupApiKey      = "";
 String sumupMerchantId  = "";

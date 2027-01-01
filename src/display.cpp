@@ -1149,8 +1149,9 @@ void updateDisplayScreen() {
         // Balken leer: startTime ist bis dahin der Zeitpunkt des Einplanens und wird beim Einschalten
         // neu gesetzt - sonst liefe der Balken an und spraenge dann zurueck.
         unsigned long elapsed = dispenseJob.relayActivated ? millis() - dispenseJob.startTime : 0;
-        if (elapsed > (unsigned long)DISPENSE_RELAY_ON_TIME) elapsed = (unsigned long)DISPENSE_RELAY_ON_TIME;
-        _barSet(d_bar, DISPENSE_RELAY_ON_TIME ? (int)(elapsed * 1000UL / (unsigned long)DISPENSE_RELAY_ON_TIME) : 1000);
+        unsigned long showMs = dispenseShowTimeMs(); // Anzeigedauer statt Relaiszeit
+        if (elapsed > showMs) elapsed = showMs;
+        _barSet(d_bar, showMs ? (int)(elapsed * 1000UL / showMs) : 1000);
         return;
     }
 
